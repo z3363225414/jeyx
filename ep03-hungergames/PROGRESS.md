@@ -55,7 +55,9 @@ EP03 改成**按原版的规则逐 tick 模拟**，镜头、手、方块、其�
 
 ## 下一步
 
-等用户看动作样片 v1 的反馈。用户认可后：配音（旁白初稿可以先配，用户也可能改稿）→ 按 `script.json` 用 motion.js 写整期的 `scenes.js`。
+用户认可了样片 v1 的流畅度；旁白第二版（绝地求生部分按用户要求复查改写）。
+1. 配音：`TTS_THREADS=4 python3 tools/tts.py ep03-hungergames`（模型目录 `models/`，见末尾环境；每句 4 遍挑最好的）→ `data/tts/`、`data/timeline.json`（会覆盖样片的临时时间轴）。
+2. 按 `script.json` 用 motion.js 写整期的 `scenes.js`（样片的 demo 场景留作参考）。
 
 ## 环境（新会话要先装好）
 
