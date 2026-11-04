@@ -1,0 +1,241 @@
+[
+ {
+  "t": 0,
+  "sfx": "score",
+  "name": "open",
+  "scene": "pedestal"
+ },
+ {
+  "t": 20.974,
+  "sfx": "count",
+  "scene": "pedestal"
+ },
+ {
+  "t": 21.514,
+  "sfx": "count",
+  "scene": "pedestal"
+ },
+ {
+  "t": 22.054000000000002,
+  "sfx": "count",
+  "scene": "pedestal"
+ },
+ {
+  "t": 22.714,
+  "sfx": "ding",
+  "scene": "pedestal"
+ },
+ {
+  "t": 22.714,
+  "sfx": "score",
+  "name": "light",
+  "scene": "pedestal"
+ },
+ {
+  "t": 27.314,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 27.914,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 28.514,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 29.114,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 32.81666666666666,
+  "sfx": "chest",
+  "scene": "pedestal"
+ },
+ {
+  "t": 40.851,
+  "sfx": "score",
+  "name": "melody",
+  "scene": "pedestal"
+ },
+ {
+  "t": 42.583333333333336,
+  "sfx": "chest",
+  "scene": "pedestal"
+ },
+ {
+  "t": 62.5,
+  "sfx": "place",
+  "scene": "pedestal"
+ },
+ {
+  "t": 63.28333333333333,
+  "sfx": "place",
+  "scene": "pedestal"
+ },
+ {
+  "t": 76.753,
+  "sfx": "score",
+  "name": "mid",
+  "scene": "pedestal"
+ },
+ {
+  "t": 78.253,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 78.903,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 79.603,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 80.303,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 80.853,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 81.553,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 87.555,
+  "sfx": "score",
+  "name": "melody",
+  "scene": "pedestal"
+ },
+ {
+  "t": 97.2,
+  "sfx": "chest",
+  "scene": "pedestal"
+ },
+ {
+  "t": 109.62100000000001,
+  "sfx": "score",
+  "name": "soft",
+  "scene": "pedestal"
+ },
+ {
+  "t": 113.00833333333333,
+  "sfx": "place",
+  "scene": "pedestal"
+ },
+ {
+  "t": 113.39166666666667,
+  "sfx": "place",
+  "scene": "pedestal"
+ },
+ {
+  "t": 113.77499999999999,
+  "sfx": "place",
+  "scene": "pedestal"
+ },
+ {
+  "t": 168.83499999999998,
+  "sfx": "whoosh",
+  "scene": "pedestal"
+ },
+ {
+  "t": 168.83499999999998,
+  "sfx": "score",
+  "name": "build",
+  "scene": "pedestal"
+ },
+ {
+  "t": 173.875,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 174.775,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 175.675,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 176.475,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 179.473,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 180.27300000000002,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 181.073,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 181.87300000000002,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 181.985,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 182.63500000000002,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 183.335,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 183.88500000000002,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 184.38500000000002,
+  "sfx": "score",
+  "name": "finale",
+  "scene": "pedestal"
+ },
+ {
+  "t": 184.435,
+  "sfx": "hit",
+  "scene": "pedestal"
+ },
+ {
+  "t": 184.485,
+  "sfx": "confetti",
+  "scene": "pedestal"
+ },
+ {
+  "t": 195.573,
+  "sfx": "score",
+  "name": "soft",
+  "scene": "pedestal"
+ }
+]

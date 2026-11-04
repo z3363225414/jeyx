@@ -135,7 +135,7 @@ export class Agent {
       if (nx) {
         nx.started = true; this.cur = nx; nx.t0 = t;
         // 任务自带的视线：开始做这件事的那一刻才转头（不会提前转身、倒着跑）
-        const auto = nx.kind === 'bridge' ? { yaw: Math.atan2(-nx.dir[0], nx.dir[1]), pitch: -1.36, w: 7 } : nx.kind === 'pillar' ? { pitch: -1.5, w: 8 } : null;
+        const auto = nx.kind === 'bridge' ? { yaw: Math.atan2(-nx.dir[0], nx.dir[1]), pitch: -1.36, w: 5, vmax: 2.2 } : nx.kind === 'pillar' ? { pitch: -1.5, w: 8 } : null;
         const lk = nx.look === undefined ? auto : nx.look;
         if (lk) { this.look(t, lk); nx.lookSpec = lk; }
         // 任务自带的“切换物品”：开始做这件事时换到手上（例如搭路前换木板）

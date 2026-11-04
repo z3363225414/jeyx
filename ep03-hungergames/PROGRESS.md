@@ -48,9 +48,11 @@ EP03 改成**按原版的规则逐 tick 模拟**，镜头、手、方块、其�
   `src/scenes.js` 现在是 23 秒的动作样片（`data/timeline.json` 是样片专用的临时时间轴，写整期时会被配音生成的时间轴覆盖）。
   样片第 1 版已渲好：`out/samples/motion-sample-v1-720p60.mp4`（23 秒，60 帧），已发给用户，**等用户反馈流畅度**。
   重渲样片：`node tools/render.mjs ep03-hungergames frames --fps 60 --workers 3` → ffmpeg 60 帧 720p。
-- [~] 配音（Qwen3-TTS，每句 4 遍挑最好）→ `data/tts/`、`data/timeline.json`（进行中，见“下一步”第 1 条）
-- [ ] 音效点、混音（安静版 `cheer` 配乐）→ `data/cues.json`、`assets/audio/mix.m4a`
-- [ ] 分段渲染（60 帧）→ 720p 预览给用户 → 用户确认后提交 1080p
+- [x] 配音（Qwen3-TTS，每句 4 遍挑最好）→ `data/tts/`、`data/timeline.json`（33 句，3:23）；H16 的 Blitz、H21 的 Brendan Greene 识别器听不准，要人耳确认
+- [x] 音效点、混音（安静版 `cheer` 配乐）→ `data/cues.json`（46 个）、`assets/audio/mix.m4a`
+- [x] 按真时间轴抽帧复查（修了：搭路前转身太快、赢了以后贴着金块、死亡竞赛手里还拿着木板、烟花太高看不见）；封面
+- [~] 分段渲染（60 帧，11 段 × 20 秒，每段渲完自动推送）→ 720p 预览给用户 → 用户确认后提交 1080p
+  断了怎么接：`git pull`，看 `out/parts/` 有哪些段，重跑 `FPS=60 SEG=20 COMMIT=1 WORKERS=3 tools/render_parts.sh ep03-hungergames`（已有的段跳过），全齐后自动拼接成 `out/ep03-hungergames-1080p.mp4`
 - [ ] 封面、字幕、`publish.md`
 
 ## 下一步
@@ -59,7 +61,7 @@ EP03 改成**按原版的规则逐 tick 模拟**，镜头、手、方块、其�
 `src/scenes.js` 已经按 `script.json` 写好整期（一局：出生台 → 丰饶角开箱 → 树林开箱 → 峡谷搭路 → 遭遇战 → 闪电之星 → 夜里垫高 → 传送死亡竞赛 → 胜利），
 动作全部由 motion.js 模拟；按估计时间轴抽帧检查过（`tools/fake_timeline.py` 生成估计时间轴，配音出来后被真时间轴覆盖，画面自动跟着对齐）。
 
-1. **配音**（进行中）：`tools/tts_batches.sh ep03-hungergames 6`——每 6 句一批、每批念完自动提交推送 `data/tts/`；
+1. **配音（已完成，3:23）**：`tools/tts_batches.sh ep03-hungergames 6`——每 6 句一批、每批念完自动提交推送 `data/tts/`；
    断了重跑同一条命令（已有的句子跳过）。最后一步不带 `--only` 跑 `python3 tools/tts.py ep03-hungergames`，写出 `data/timeline.json`、`narration.flac`、`out/subtitles.srt`。
    需要环境变量：`GIT_TRAILERS`（提交署名行，可选）。
 2. 真时间轴出来后：`node tools/render.mjs ep03-hungergames stills <时间点>` 抽帧复查（尤其各个箱子、搭路、打架、传送）；

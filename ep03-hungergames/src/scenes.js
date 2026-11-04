@@ -160,7 +160,7 @@ function match() {
     me.look(L('H24B').start + 0.3, { at: [0.5, 2, 0.5], w: 1.6 });
     // ---------------- 死亡竞赛：所有人传回出生台，剩下四个人
     const P = i => { const [x, z] = ped(i); return [x + 0.5, 2, z + 0.5]; };
-    me.teleport(T.tTp, P(0), 0);
+    me.teleport(T.tTp, P(0), 0); me.hold(T.tTp + 1.2, 'sword');
     me.look(T.tTp, { yaw: 0, pitch: -0.05, w: 5 });
     const fin = add({ name: 'fin', pos: P(12), yaw: Math.PI }, [T.tTp, Infinity], 'steve_suit');
     const d1 = add({ name: 'd1', pos: P(6), yaw: -Math.PI / 2 }, [T.tTp, Infinity], 'alex');
@@ -186,8 +186,10 @@ function match() {
     const finalHits = [[-2.1, fin, me], [-1.45, me, fin], [-0.75, fin, me], [-0.2, me, fin], [0.35, me, fin]].map(([dt, a, b]) => [T.tWin + dt, a, b]);
     finalHits.forEach(([t, a, b]) => { a.swing(t - 0.05, 'attack'); b.hurtBy(t, a, { power: b === me ? 5.5 : 7.6 }); });
     fin.die(T.tWin + 0.35);
-    me.look(T.tWin + 1.6, { yaw: 0.25, pitch: 0.18, w: 1.5 });
-    me.look(L('H30').start + 1.0, { at: [0.5, 2.2, 0.5], w: 1.4 });
+    // 赢了：退开几步，抬头看烟花，再回头看着丰饶角
+    me.goto(T.tWin + 1.0, [[2.5, 5.5], [3.5, 8.5]], 'walk', { look: { path: -0.05, w: 3 } });
+    me.look(T.tWin + 3.0, { yaw: -0.15, pitch: 0.55, w: 1.6 });
+    me.look(L('H30').start + 1.6, { at: [0.5, 2.0, 0.5], w: 1.3 });
     // ---------------- 开局的其他人（出生台上 → 一半冲中间，一半往外跑；陆续被淘汰）
     const crowd = [];
     [2, 4, 5, 7, 8, 10, 13, 14, 16, 17, 19, 20, 22, 23].forEach((i, k) => {
@@ -291,7 +293,7 @@ function matchFrame(t) {
   if (!S.burst) {
     // 死掉的人冒一团白烟；赢了放烟花
     M.agents.forEach((a, k) => { if (a.deadAt < Infinity) { const s = sample(a, a.deadAt + 0.95); S.fx.add(a.deadAt + 0.95, [s.x, s.y + 0.6, s.z], { n: 40, speed: 1.2, gravity: -0.6, size: 0.12, colors: ['#ffffff', '#dddddd', '#bbbbbb'], seed: 31 + k, life: 1.0, up: 0.6 }); } });
-    for (let k = 0; k < 7; k++) { const tt = T.tWin + 0.9 + k * 0.55, a = k * 2.1; S.fx.add(tt, [Math.cos(a) * 9, 16 + (k % 3) * 3, Math.sin(a) * 9 - 2], { n: 120, speed: 7, gravity: 3, size: 0.13, colors: [['#ff5555', '#ffff55'], ['#55ffff', '#ffffff'], ['#ff55ff', '#ffaa00']][k % 3], seed: 200 + k, life: 1.8 }); }
+    for (let k = 0; k < 8; k++) { const tt = T.tWin + 2.6 + k * 0.6, a = k * 2.1; S.fx.add(tt, [Math.cos(a) * 7 - 1, 10.5 + (k % 3) * 1.6, Math.sin(a) * 4 - 6], { n: 160, speed: 6, gravity: 2.5, size: 0.26, colors: [['#ff5555', '#ffff55'], ['#55ffff', '#ffffff'], ['#ff55ff', '#ffaa00']][k % 3], seed: 200 + k, life: 1.8 }); }
     S.burst = true;
   }
   S.fx.update(t);
