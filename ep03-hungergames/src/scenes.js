@@ -566,8 +566,8 @@ function matchCues() {
   for (const e of M.sim.events) if (e.kind === 'place' && e.who === 'me') out.push({ t: e.t, sfx: 'place' });
   for (const a of [M.me, ...M.agents]) for (const k of a.kicks) out.push({ t: k.t, sfx: 'hit' });
   ['openMid', 'openWoods', 'openBlitz'].forEach(n => out.push({ t: M.me.when(n), sfx: 'chest' }));
-  T.tCount.forEach(t => out.push({ t, sfx: 'tick' })); out.push({ t: T.tRun, sfx: 'ding' });
-  out.push({ t: T.tTp, sfx: 'whoosh' }, { t: T.tWin + 0.4, sfx: 'win' });
+  T.tCount.forEach(t => out.push({ t, sfx: 'count' })); out.push({ t: T.tRun, sfx: 'ding' });
+  out.push({ t: T.tTp, sfx: 'whoosh' }, { t: T.tWin + 0.4, sfx: 'confetti' });
   [['open', 0], ['light', T.tRun], ['melody', L('H08').start], ['mid', T.tEnemy - 0.5], ['melody', L('H16').start], ['soft', T.tNight], ['build', T.tTp], ['finale', T.tWin + 0.3], ['soft', L('H31').start]].forEach(([name, t]) => out.push({ t, sfx: 'score', name }));
   return out.filter(c => isFinite(c.t)).sort((a, b) => a.t - b.t);
 }

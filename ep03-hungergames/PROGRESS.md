@@ -64,7 +64,9 @@ EP03 改成**按原版的规则逐 tick 模拟**，镜头、手、方块、其�
    需要环境变量：`GIT_TRAILERS`（提交署名行，可选）。
 2. 真时间轴出来后：`node tools/render.mjs ep03-hungergames stills <时间点>` 抽帧复查（尤其各个箱子、搭路、打架、传送）；
    `node tools/render.mjs ep03-hungergames probe` 量镜头最快转身。
-3. 字体：`tools/subset_font.py`（字幕、卡片里的新字，旧字体是按 EP02 的字裁的）。
+3. 字体：已按 EP03 的字重新裁剪（2026-11-04）。改了 `script.json` 或 `src/` 里的文字后要重裁：
+   源字体 Noto Sans/Serif SC 从 `raw.githubusercontent.com/notofonts/noto-cjk/main/{Sans,Serif}/SubsetOTF/SC/` 下，Fusion Pixel 用 `github.com/TakWolf/fusion-pixel-font/releases/download/2026.09.25/fusion-pixel-font-12px-proportional-ttf-v2026.09.25.zip`；
+   `python3 tools/subset_font.py ep03-hungergames --pixel <...zh_hans.ttf> --noto <目录> --serif <目录>`。
 4. 音效、混音：`node tools/render.mjs ep03-hungergames cues` → `python3 tools/audio.py ep03-hungergames`（`script.json` 已设安静版 cheer 配乐）。
    注意：`audio.py` 的音效名要有 `place`、`hit`、`chest`、`tick`、`ding`、`whoosh`、`win`，没有的要补。
 5. 渲染：`FPS=60 SEG=20 COMMIT=1 WORKERS=3 tools/render_parts.sh ep03-hungergames`（每段渲完自动推送）→ 720p60 预览发用户 → 确认后提交 1080p（控制在 90 MB 以内）。
