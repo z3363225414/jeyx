@@ -312,6 +312,7 @@ function matchFrame(t) {
   // 别的玩家
   if (!S.models) S.models = M.agents.map(a => { const P = makePlayer({ classic: a.skin }); st.add(P); return P; });
   M.agents.forEach((a, k) => posePlayer(S.models[k], a, t));
+  (S.coverFill || []).forEach(P => { P.group.visible = false; }); if (S.coverMe) S.coverMe.group.visible = false;
   // 我：相机 = 眼睛
   const s = sample(me, t);
   const hs = Math.hypot(s.vx, s.vz), sprintK = clamp((hs - 4.4) / 1.0);
@@ -578,3 +579,54 @@ for (const s of TL.scenes) SCENES[s.id] = { trans: 'cut', bars: () => 0, subLift
 window.__camProbe = t => { const s = sample(match().me, t); return [s.x, s.y + s.eye, s.z, s.yaw, s.pitch]; };
 window.__simEvents = () => match().sim.events.map(e => [e.t.toFixed(2), e.kind, e.x, e.y, e.z, e.who]);
 window.__T = () => mt();
+
+// =================================================================== 封面（16:9 和 4:3）
+// 开局前一刻的俯瞰：24 个出生台围着丰饶角，每个台子上站着一个人；左边（4:3 是上面）压暗写片名。
+// window.__coverCam = { pos, target, fov } 可以临时换取景（挑构图时用）
+function coverStage() {
+  const S = hgWorld(), M = match(), st = S.st;
+  st.setPreset('cine_morning');
+  if (!S.models) S.models = M.agents.map(a => { const P = makePlayer({ classic: a.skin }); st.add(P); return P; });
+  M.agents.forEach((a, k) => posePlayer(S.models[k], a, 20));
+  // 封面上我也站在出生台上（正南那个）
+  if (!S.coverMe) { S.coverMe = makePlayer({ skin: { shirt: '#3a7bd5', seed: 2 } }); st.add(S.coverMe); }
+  at(S.coverMe, 0.5, 2, 11.5, Math.PI); S.coverMe.pose({ look: [0, 0] }); S.coverMe.group.visible = true;
+  // 空着的出生台上也站上人（封面上 24 个台子都是满的）
+  if (!S.coverFill) {
+    const used = new Set(M.agents.filter(a => a.vis[0] < 20 && 20 < a.vis[1]).map(a => `${Math.floor(a.rec.x[0])},${Math.floor(a.rec.z[0])}`));
+    S.coverFill = [];
+    for (let i = 1; i < PEDESTALS; i++) { const [x, z] = ped(i); if (used.has(`${x},${z}`)) continue; const P = makePlayer({ classic: SKINS[i % SKINS.length] }); at(P, x + 0.5, 2, z + 0.5, Math.atan2(-x, -z)); P.pose({ look: [0.3 * Math.sin(i), 0] }); st.add(P); S.coverFill.push(P); }
+  }
+  S.coverFill.forEach(P => { P.group.visible = true; });
+  Object.values(S.chests).forEach(c => c.setOpen(0));
+  if (S.hand) S.hand.group.visible = false;
+  for (const m of S.placed.values()) m.visible = false;
+  st.focus.set(0, 0, 0); st.placeSun();
+  return st;
+}
+const coverLook = (st, pos, target, fov) => { const o = window.__coverCam; st.camera.rotation.order = 'XYZ'; return o && o.pos ? st.look(o.pos, o.target, o.fov) : st.look(pos, target, fov); };
+const coverBase = { bars: () => 0, satGuard: false, glow: 0.18, tone: false, look: () => 'saturate(1.12) brightness(1.03)' };
+SCENES.__cover = {
+  ...coverBase,
+  frame() { const st = coverStage(); coverLook(st, [11, 13.5, 14.5], [-6.5, -1, -3], 42); return st; },
+  overlay(g) {
+    const gr = g.createLinearGradient(0, 0, W * 0.7, 0);
+    gr.addColorStop(0, 'rgba(6,12,24,0.8)'); gr.addColorStop(0.6, 'rgba(6,12,24,0.4)'); gr.addColorStop(1, 'rgba(6,12,24,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    O.kicker(g, '我的世界小游戏起源 · 第三期', 118, 330, 1, { align: 'left', size: 40, spacing: 8, color: O.COL.brass, family: O.FONT.serif, weight: 600 });
+    O.txt(g, '饥饿游戏', 104, 590, { size: 250, family: O.FONT.serif, weight: 900, color: O.COL.bone, spacing: 12, shadowBlur: 40, shadowColor: 'rgba(0,0,0,0.6)' });
+    O.txt(g, '到底是从哪来的？', 116, 740, { size: 104, family: O.FONT.serif, weight: 900, color: O.COL.bone, spacing: 6, shadowBlur: 30, shadowColor: 'rgba(0,0,0,0.6)' });
+  },
+};
+SCENES.__cover43 = {
+  ...coverBase,
+  frame() { const st = coverStage(); coverLook(st, [8, 20, 26], [0.5, -1, -2], 44); return st; },
+  overlay(g) {
+    const gr = g.createLinearGradient(0, 0, 0, H * 0.62);
+    gr.addColorStop(0, 'rgba(6,12,24,0.82)'); gr.addColorStop(0.65, 'rgba(6,12,24,0.42)'); gr.addColorStop(1, 'rgba(6,12,24,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, W, H * 0.62);
+    O.kicker(g, '我的世界小游戏起源 · 第三期', W / 2, 130, 1, { size: 42, spacing: 8, color: O.COL.brass, family: O.FONT.serif, weight: 600 });
+    O.txt(g, '饥饿游戏', W / 2, 372, { size: 236, family: O.FONT.serif, weight: 900, color: O.COL.bone, spacing: 14, align: 'center', shadowBlur: 40, shadowColor: 'rgba(0,0,0,0.65)' });
+    O.txt(g, '到底是从哪来的？', W / 2, 510, { size: 96, family: O.FONT.serif, weight: 900, color: O.COL.bone, spacing: 6, align: 'center', shadowBlur: 30, shadowColor: 'rgba(0,0,0,0.6)' });
+  },
+};
