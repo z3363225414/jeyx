@@ -1,0 +1,69 @@
+# EP03 饥饿游戏 · 制作进度（断点续做用）
+
+> 额度用完或中途停下时，下次打开会话先读这里，从“下一步”接着做。下文的命令都在仓库根目录运行。
+> 每完成一步：更新本文件的进度 → 提交 → `git push origin main`。
+
+## 目标
+
+《我的世界小游戏起源》第三期：饥饿游戏（Hunger Games / Survival Games）是从哪来的。
+形式和 EP02 空岛战争一样：**边打一局饥饿游戏，边讲它的历史**（第一人称实况，每到一步弹出原版样式的“进度达成”讲一段）。
+画面是 Three.js 现搭的方块世界（不用游戏截图、不用素材库），旁白、配乐、音效都由代码生成。
+
+**用户最在意的：流畅度。**EP02 的走路、搭方块死板、僵硬、别扭，EP03 必须明显更自然（见下面“动作系统”）。
+
+## 代码从哪来
+
+- `tools/`、`ep03-hungergames/src/`、`vendor/`、`assets/fonts/`、`assets/voice/` 从 EP02（`z3363225414/sucai` 分支 `claude/ep02-round4`，提交 f9b63ed）原样复制过来。
+- `src/scenes.js` 目前还是 EP02 的空岛战争场景，**要整个换成饥饿游戏**；`src/motion.js`（新）是动作系统。
+- `assets/fonts/` 是按 EP02 用到的字裁剪过的字体，EP03 的字幕定稿后要用 `tools/subset_font.py` 重新裁剪（否则新字显示不出来）。
+- 第一期起床战争在 `z3363225414/xiaotian`，第二期在 `z3363225414/sucai`；那边的 `PROGRESS.md`、`FEEDBACK.md` 记着完整流程。
+
+## 动作系统（流畅度的关键，src/motion.js）
+
+EP02 僵硬的原因（详见 `FEEDBACK.md` EP03 第一轮）：镜头是手摆关键帧插值、方块按固定节拍弹出、走路晃动和脚步不同步、别的玩家匀速滑步。
+EP03 改成**按原版的规则逐 tick 模拟**，镜头、手、方块、其他玩家都从模拟结果里取：
+
+1. **移动**：原版每 tick（0.05 秒）`速度 = 速度 × 0.546 + 输入 × 加速度`（地面摩擦 0.6 × 0.91），
+   走路稳定在 4.317 格/秒、疾跑 5.612、潜行 1.295；起步、停下大约 5 个 tick 的惯性，就是原版的手感。
+   跳跃初速 0.42，每 tick `vy = (vy − 0.08) × 0.98`。在 120 Hz 子步上积分，结果缓存成数组，`renderAt(t)` 只做插值，仍是纯函数。
+2. **意图脚本**：不写镜头关键帧，而是写“玩家想做什么”：走到某点（走 / 跑 / 蹲）、看向某物、跳、放方块、打人、开箱。
+   时间都锚在旁白的字上（`wordTime`），控制器自己算出怎么走过去。
+3. **视角**：转头用最小加加速度（minimum-jerk）曲线，时长按转角定（大转身 0.35–0.6 秒），带一点过冲和回正；
+   走路时视线跟着路线的切线；看着某个东西时用临界阻尼弹簧跟住（目标在动也不抖）。
+4. **视角晃动**：照原版 `bobView`：按“走过的距离”走相位，左右摆 `sin(d·π)·b·0.5`、上下 `−|cos(d·π)·b|`、
+   侧倾 `sin(d·π)·b·3°`、俯仰 `|cos(d·π−0.2)·b|·5°`，`b` 按水平速度平滑；手的晃动用同一个相位。
+5. **放方块**：原版的蹲着后退搭路：视线朝后下方，蹲着往后退，脚后跟到边缘时右键放一块；
+   方块在挥手的那一帧**瞬间出现**（原版没有缩放动画），伴随放置音效和一点碎屑；物品栏数量同一帧减一。
+   手的挥动照原版：6 tick，`sin(√p·π)` 的弧线。
+6. **其他玩家**：同一个控制器；腿的摆动照原版 `limbSwing`（摆幅按速度平滑、相位按走过的距离），
+   身体朝向跟着移动方向、头先转身体后跟（偏差超过 50° 身体才跟上），不再匀速滑步。
+7. **检查**：`node tools/render.mjs <ep> probe` 量镜头的角速度、加加速度、速度是否连续；渲 60 帧。
+
+## 进度
+
+- [x] 接入 `jeyx`，复制 EP02 的工具链和渲染代码，写好 `CLAUDE.md`、本文件、`FEEDBACK.md`
+- [ ] 史料检索 → `facts.md`（饥饿游戏模式的来历：2012 年电影《饥饿游戏》上映 → 我的世界的 Survival Games 地图和服务器 → Hypixel 的闪电饥饿游戏 → 国内）
+- [ ] 分镜旁白 → `script.json`（一局饥饿游戏：出生台倒数 → 冲中间的宝箱 → 跑进树林 → 搜箱子 → 夜里躲藏 → 缩圈 / 决战）
+- [ ] 动作系统 → `src/motion.js` + 用它写 `src/scenes.js`；先做 20 秒的动作样片给用户看流畅度
+- [ ] 配音（Qwen3-TTS，每句 4 遍挑最好）→ `data/tts/`、`data/timeline.json`
+- [ ] 音效点、混音（安静版 `cheer` 配乐）→ `data/cues.json`、`assets/audio/mix.m4a`
+- [ ] 分段渲染（60 帧）→ 720p 预览给用户 → 用户确认后提交 1080p
+- [ ] 封面、字幕、`publish.md`
+
+## 下一步
+
+史料检索，写 `facts.md`。
+
+## 环境（新会话要先装好）
+
+```bash
+pip install "sherpa-onnx>=1.12" numpy soundfile scipy fonttools brotli
+pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio && pip install qwen-tts
+python3 tools/hf_download.py Qwen/Qwen3-TTS-12Hz-1.7B-Base      # 需要环境放行 huggingface.co；断了重跑会续传
+mkdir -p models && cd models    # 不进仓库（.gitignore）
+R=https://github.com/k2-fsa/sherpa-onnx/releases/download
+curl -LO $R/asr-models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17.tar.bz2   # SenseVoice：回听校对
+for f in *.tar.bz2; do tar xjf $f && rm $f; done
+```
+
+渲染需要 playwright 和 Chromium（云端容器里已经预装）。
