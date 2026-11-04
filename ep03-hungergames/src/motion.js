@@ -75,7 +75,7 @@ export class Agent {
     this.sim = sim; this.name = o.name || 'p';
     this.x = o.pos[0]; this.y = o.pos[1]; this.z = o.pos[2];
     this.vx = 0; this.vy = 0; this.vz = 0; this.ground = true;
-    this.tasks = []; this.looks = []; this.swings = []; this.items = [];
+    this.tasks = []; this.looks = []; this.swings = []; this.items = []; this.kicks = []; this.deadAt = Infinity; this.prevT = -1;
     this.yaw = { x: o.yaw || 0, v: 0 }; this.pitch = { x: o.pitch || 0, v: 0 };
     this.bob = 0; this.walked = 0; this.limb = 0; this.limbAmt = 0; this.bodyYaw = o.yaw || 0;
     this.eye = EYE; this.sneak = false; this.armYaw = this.yaw.x; this.armPitch = this.pitch.x;
@@ -84,7 +84,8 @@ export class Agent {
   }
   // ---- 脚本
   // do(t, task)：从 t 开始做这件事（前一件没做完就排在后面）
-  do(t, task) { this.tasks.push({ t, ...task }); this.tasks.sort((a, b) => a.t - b.t); return this; }
+  // 任务按写的先后顺序一件件做：前一件做完、而且到了 t（最早开始的时间）才开始下一件
+  do(t, task) { this.tasks.push({ t, ...task }); return this; }
   goto(t, pts, gait = 'walk', o = {}) { return this.do(t, { kind: 'goto', pts: pts.map(p => [...p]), gait, ...o }); }
   bridge(t, dir, n, o = {}) { return this.do(t, { kind: 'bridge', dir, n, ...o }); }
   pillar(t, n, o = {}) { return this.do(t, { kind: 'pillar', n, ...o }); }
@@ -94,6 +95,17 @@ export class Agent {
   look(t, spec) { this.looks.push({ t, w: 9, zeta: 0.82, vmax: 2.9, ...spec }); this.looks.sort((a, b) => a.t - b.t); return this; }
   swing(t, kind = 'attack') { this.swings.push({ t, kind }); this.swings.sort((a, b) => a.t - b.t); return this; }
   hold(t, item) { this.items.push({ t, item }); this.items.sort((a, b) => a.t - b.t); return this; }
+  // 被打中：t 时刻从 from（另一个玩家）的方向被击退（原版：水平约 0.4 格/tick，向上 0.36 格/tick 的一个小跳）
+  hurtBy(t, from, o = {}) { this.kicks.push({ t, from, power: o.power ?? 7.2, up: o.up ?? 6.4 }); this.kicks.sort((a, b) => a.t - b.t); return this; }
+  die(t) { this.deadAt = t; return this; }
+  // 追着另一个玩家：保持在 dist 格左右，一边绕着走（PvP 里的左右横移）；到 until 为止
+  chase(t, target, o = {}) { return this.do(t, { kind: 'chase', target, dist: o.dist ?? 2.4, until: o.until ?? Infinity, gait: o.gait || 'sprint', strafe: o.strafe ?? 0.55, ...o }); }
+  teleport(t, pos, yaw = null) { return this.do(t, { kind: 'teleport', pos, yaw }); }
+  // 到了时间（而且前面的事做完了）就做一个动作：右键 / 左键一下，记一个事件（场景按事件的真实时间画开箱等），再站 dur 秒
+  act(t, name, o = {}) { return this.do(t, { kind: 'act', name, dur: o.dur ?? 0.5, swing: o.swing ?? 'use', ...o }); }
+  wait(t, until) { return this.do(t, { kind: 'wait', until }); }
+  // 事件的真实时间（没发生过就是 Infinity）
+  when(name) { const e = this.sim.events.find(e => e.who === this.name && e.kind === name); return e ? e.t : Infinity; }
 
   // ---- 模拟
   begin(n) {
@@ -118,18 +130,45 @@ export class Agent {
   think(t) {
     this.inputX = 0; this.inputZ = 0; this.wantJump = false; this.sneak = false;
     if (!this.cur || this.cur.done) {
-      const nx = this.tasks.find(k => !k.started && k.t <= t);
+      let nx = this.tasks.find(k => !k.started);
+      if (nx && nx.t > t) nx = null;
       if (nx) {
         nx.started = true; this.cur = nx; nx.t0 = t;
         // 任务自带的视线：开始做这件事的那一刻才转头（不会提前转身、倒着跑）
         const auto = nx.kind === 'bridge' ? { yaw: Math.atan2(-nx.dir[0], nx.dir[1]), pitch: -1.36, w: 7 } : nx.kind === 'pillar' ? { pitch: -1.5, w: 8 } : null;
         const lk = nx.look === undefined ? auto : nx.look;
         if (lk) { this.look(t, lk); nx.lookSpec = lk; }
+        // 任务自带的“切换物品”：开始做这件事时换到手上（例如搭路前换木板）
+        if (nx.hold !== undefined) { this.items.push({ t, item: nx.hold }); this.items.sort((p, q) => p.t - q.t); }
       }
     }
     const k = this.cur;
     if (!k || k.done) { this.gait = 'stop'; return; }
     if (k.kind === 'jump') { this.wantJump = true; k.done = true; this.gait = 'stop'; return; }
+    if (k.kind === 'act') {
+      this.gait = 'stop';
+      if (!k.fired) { k.fired = t; if (k.swing) this.swings.push({ t, kind: k.swing }); this.sim.events.push({ t, kind: k.name, who: this.name }); }
+      if (t - k.fired >= k.dur) k.done = true;
+      return;
+    }
+    if (k.kind === 'wait') { this.gait = 'stop'; if (t >= k.until) k.done = true; return; }
+    if (k.kind === 'teleport') {
+      [this.x, this.y, this.z] = k.pos; this.vx = this.vy = this.vz = 0; this.ground = true;
+      if (k.yaw !== null) { this.yaw.x = k.yaw; this.yaw.v = 0; this.bodyYaw = k.yaw; this.armYaw = k.yaw; }
+      k.done = true; this.gait = 'stop'; return;
+    }
+    if (k.kind === 'chase') {
+      if (t >= k.until || k.target.deadAt <= t) { k.done = true; this.gait = 'stop'; return; }
+      const dx = k.target.x - this.x, dz = k.target.z - this.z, d = Math.hypot(dx, dz) || 1;
+      const ux = dx / d, uz = dz / d;
+      // 离得远就冲过去；近了就前后保持距离、左右横移（方向慢慢换，不抖）
+      const fwd = Math.max(-1, Math.min(1, (d - k.dist) * 1.2));
+      const side = k.strafe * Math.sin((t - k.t0) * 2.1 + (k.phase || 0));
+      this.inputX = ux * fwd - uz * side; this.inputZ = uz * fwd + ux * side;
+      const m = Math.hypot(this.inputX, this.inputZ); if (m > 1) { this.inputX /= m; this.inputZ /= m; }
+      this.gait = d > k.dist + 1.5 ? k.gait : 'walk';
+      return;
+    }
     if (k.kind === 'goto') {
       this.gait = k.gait;
       // 沿折线走：先算出自己投影在路线上走到了哪（弧长 s），朝 s + 1.4 格的点走，眼睛看 s + 3.5 格的点。
@@ -198,8 +237,16 @@ export class Agent {
   }
   step(t) {
     if (this.frozen) { const f = this.frozen(t); if (f) { Object.assign(this, f); this.vx = this.vz = this.vy = 0; this.lookStep(t); return; } }
-    this.think(t);
+    const dead = t >= this.deadAt;
+    if (dead) { this.cur = null; this.tasks = []; this.inputX = this.inputZ = 0; this.gait = 'stop'; this.wantJump = false; this.sneak = false; }
+    else this.think(t);
     const S = this.sim;
+    // 被打中的那一刻：击退（方向从打人的那个人指向自己）
+    for (const kk of this.kicks) if (kk.t > this.prevT && kk.t <= t) {
+      const fx = this.x - kk.from.x, fz = this.z - kk.from.z, d = Math.hypot(fx, fz) || 1;
+      this.vx = this.vx * 0.5 + fx / d * kk.power; this.vz = this.vz * 0.5 + fz / d * kk.power; this.vy = kk.up; this.ground = false;
+    }
+    this.prevT = t;
     // 水平：速度指数逼近“输入方向 × 步态速度”
     const vmax = SPEED[this.gait] || 0;
     const kk = this.ground ? K_GROUND : K_AIR;

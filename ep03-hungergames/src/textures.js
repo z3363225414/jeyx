@@ -393,6 +393,37 @@ const SPR = {
   scroll: ['................', '................', '................', '..ad........da..', '..adaaaaaaaada..', '..adwwwwwwwwda..', '..adwllllllwda..', '..adwwwwwwwwda..', '..adwllllllwda..', '..adwrrwwwwwda..', '..adwwrwwwwwda..', '..adaaaaaaaada..', '..ad........da..', '................', '................', '................'],
   coin: ['................', '................', '.....aaaaaa.....', '....awwlllla....', '...awllllllla...', '...allldlllla...', '...allldlllla...', '...allldlllla...', '...allldlllla...', '....alllllla....', '.....aaaaaa.....', '................', '................', '................', '................', '................'],
 };
+// EP03 新增：苹果、弓、下界之星（闪电之星）——用代码画 16×16 像素
+(() => {
+  const grid = f => Array.from({ length: 16 }, (_, y) => Array.from({ length: 16 }, (_, x) => f(x, y) || '.').join(''));
+  SPR.apple = grid((x, y) => {
+    if ((x === 8 && (y === 2 || y === 3)) ) return 'k';
+    if (x === 9 && y === 3 || x === 10 && y === 2) return 'g';
+    const d = Math.hypot((x - 7.5) / 5.6, (y - 9) / 5.2);
+    if (d > 1) return null;
+    if (d > 0.84) return 'a';
+    if (x < 6 && y < 8 && d < 0.6) return 'w';
+    return y > 11 ? 'd' : 'l';
+  });
+  SPR.bow = grid((x, y) => {
+    // 弓背：从左下到右上的一道弧；弓弦：两端之间的直线
+    const u = (x - y + 15) / 30, v = (x + y - 15) / 2;    // u 沿弓长，v 垂直于弓长
+    const arc = 3.2 * Math.sin(Math.PI * Math.min(1, Math.max(0, (x + (15 - y)) / 28)));
+    if (x + y >= 13 && x + y <= 17 && x > 1 && y > 1 && x < 14 && y < 14) return 's';
+    const off = (15 - x - y) / Math.SQRT2;                  // 离对角线（弓弦）的距离，往左上为正
+    const along = (x - y) / Math.SQRT2;
+    if (Math.abs(along) <= 9.2 && Math.abs(off - 1.2 - arc) < 0.75 && off > 0) return Math.abs(along) < 1.2 ? 'g' : 'k';
+    return null;
+  });
+  SPR.star = grid((x, y) => {
+    const dx = Math.abs(x - 7.5), dy = Math.abs(y - 7.5);
+    if (dx + dy < 2.2) return 'w';
+    if ((dx < 0.6 && dy < 6.6) || (dy < 0.6 && dx < 6.6)) return dx + dy < 4 ? 'w' : 'l';
+    if (Math.abs(dx - dy) < 0.6 && dx < 3.6) return 'l';
+    if (dx + dy < 3.6) return 'a';
+    return null;
+  });
+})();
 export const SPRITE_PAL = {
   ingot_iron: { a: '#4a4a4e', w: '#ffffff', l: '#d8d8dc', d: '#8a8a90' },
   ingot_gold: { a: '#6a4a06', w: '#fff6c0', l: '#ffd84a', d: '#b8860b' },
@@ -409,6 +440,9 @@ export const SPRITE_PAL = {
   coin: { a: '#7a5208', l: '#f2c23a', w: '#fff3c0', d: '#b8860b' },
   stick_kb: { a: '#2e1c0c', l: '#b07a3e', k: '#7a4f24', g: '#d08bff' },
   scroll: { a: '#4a3a1e', d: '#9a7a3e', w: '#fff8e0', l: '#c8b88a', r: '#d23a3a' },
+  apple: { a: '#5a0c0c', l: '#e0262e', d: '#a8141c', w: '#ffb3a8', k: '#5b3a1a', g: '#3f9b2f' },
+  bow: { k: '#7a5230', g: '#3a2a1a', s: '#e8e8e8' },
+  star: { a: '#8a8aa8', l: '#d8d8f0', w: '#ffffff' },
 };
 export function spritePixels(shape, palName) {
   const pal = SPRITE_PAL[palName || shape];

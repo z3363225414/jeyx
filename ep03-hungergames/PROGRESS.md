@@ -44,20 +44,31 @@ EP03 改成**按原版的规则逐 tick 模拟**，镜头、手、方块、其�
 - [x] 接入 `jeyx`，复制 EP02 的工具链和渲染代码，写好 `CLAUDE.md`、本文件、`FEEDBACK.md`
 - [x] 史料检索 → `facts.md`（17 条时间线 + 没采用的说法；钩子：2012-03-23 电影上映，2017-03-23 PUBG 抢先体验，正好五年）
 - [x] 分镜旁白初稿 → `script.json`（8 段 31 句，估计 3.5–4 分钟：出生台倒数 → 冲丰饶角 → 跑进树林搜箱子（MCSG、改名）→ 遭遇战 → 闪电饥饿游戏 → 夜里躲藏（大逃杀、PUBG、同一天）→ 死亡竞赛 → 赢了。配音前可以再改）
-- [~] 动作系统 → `src/motion.js`（已写好：移动惯性、跳跃、自动起跳、潜行不掉边、视角晃动、沿路线弧长追踪 + 看前方 3.5 格、蹲着后退搭路、原地垫高、别人的腿和身体朝向）；
+- [x] 动作系统 → `src/motion.js`（后来又加了：击退、追击 + 左右横移、传送、死亡、开箱等动作事件、任务自带视线和换物品）（已写好：移动惯性、跳跃、自动起跳、潜行不掉边、视角晃动、沿路线弧长追踪 + 看前方 3.5 格、蹲着后退搭路、原地垫高、别人的腿和身体朝向）；
   `src/scenes.js` 现在是 23 秒的动作样片（`data/timeline.json` 是样片专用的临时时间轴，写整期时会被配音生成的时间轴覆盖）。
   样片第 1 版已渲好：`out/samples/motion-sample-v1-720p60.mp4`（23 秒，60 帧），已发给用户，**等用户反馈流畅度**。
   重渲样片：`node tools/render.mjs ep03-hungergames frames --fps 60 --workers 3` → ffmpeg 60 帧 720p。
-- [ ] 配音（Qwen3-TTS，每句 4 遍挑最好）→ `data/tts/`、`data/timeline.json`
+- [~] 配音（Qwen3-TTS，每句 4 遍挑最好）→ `data/tts/`、`data/timeline.json`（进行中，见“下一步”第 1 条）
 - [ ] 音效点、混音（安静版 `cheer` 配乐）→ `data/cues.json`、`assets/audio/mix.m4a`
 - [ ] 分段渲染（60 帧）→ 720p 预览给用户 → 用户确认后提交 1080p
 - [ ] 封面、字幕、`publish.md`
 
 ## 下一步
 
-用户认可了样片 v1 的流畅度；旁白第二版（绝地求生部分按用户要求复查改写）。
-1. 配音：`TTS_THREADS=4 python3 tools/tts.py ep03-hungergames`（模型目录 `models/`，见末尾环境；每句 4 遍挑最好的）→ `data/tts/`、`data/timeline.json`（会覆盖样片的临时时间轴）。
-2. 按 `script.json` 用 motion.js 写整期的 `scenes.js`（样片的 demo 场景留作参考）。
+**现状（2026-11-04 晚）**：用户认可了样片 v1 的流畅度；旁白第二版（绝地求生部分按用户要求复查改写，H21、H24 各拆成两句，共 33 句）。
+`src/scenes.js` 已经按 `script.json` 写好整期（一局：出生台 → 丰饶角开箱 → 树林开箱 → 峡谷搭路 → 遭遇战 → 闪电之星 → 夜里垫高 → 传送死亡竞赛 → 胜利），
+动作全部由 motion.js 模拟；按估计时间轴抽帧检查过（`tools/fake_timeline.py` 生成估计时间轴，配音出来后被真时间轴覆盖，画面自动跟着对齐）。
+
+1. **配音**（进行中）：`tools/tts_batches.sh ep03-hungergames 6`——每 6 句一批、每批念完自动提交推送 `data/tts/`；
+   断了重跑同一条命令（已有的句子跳过）。最后一步不带 `--only` 跑 `python3 tools/tts.py ep03-hungergames`，写出 `data/timeline.json`、`narration.flac`、`out/subtitles.srt`。
+   需要环境变量：`GIT_TRAILERS`（提交署名行，可选）。
+2. 真时间轴出来后：`node tools/render.mjs ep03-hungergames stills <时间点>` 抽帧复查（尤其各个箱子、搭路、打架、传送）；
+   `node tools/render.mjs ep03-hungergames probe` 量镜头最快转身。
+3. 字体：`tools/subset_font.py`（字幕、卡片里的新字，旧字体是按 EP02 的字裁的）。
+4. 音效、混音：`node tools/render.mjs ep03-hungergames cues` → `python3 tools/audio.py ep03-hungergames`（`script.json` 已设安静版 cheer 配乐）。
+   注意：`audio.py` 的音效名要有 `place`、`hit`、`chest`、`tick`、`ding`、`whoosh`、`win`，没有的要补。
+5. 渲染：`FPS=60 SEG=20 COMMIT=1 WORKERS=3 tools/render_parts.sh ep03-hungergames`（每段渲完自动推送）→ 720p60 预览发用户 → 确认后提交 1080p（控制在 90 MB 以内）。
+6. 封面、`publish.md`、README 更新。
 
 ## 环境（新会话要先装好）
 
