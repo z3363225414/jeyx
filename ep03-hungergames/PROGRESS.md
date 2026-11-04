@@ -46,7 +46,8 @@ EP03 改成**按原版的规则逐 tick 模拟**，镜头、手、方块、其�
 - [x] 分镜旁白初稿 → `script.json`（8 段 31 句，估计 3.5–4 分钟：出生台倒数 → 冲丰饶角 → 跑进树林搜箱子（MCSG、改名）→ 遭遇战 → 闪电饥饿游戏 → 夜里躲藏（大逃杀、PUBG、同一天）→ 死亡竞赛 → 赢了。配音前可以再改）
 - [~] 动作系统 → `src/motion.js`（已写好：移动惯性、跳跃、自动起跳、潜行不掉边、视角晃动、沿路线弧长追踪 + 看前方 3.5 格、蹲着后退搭路、原地垫高、别人的腿和身体朝向）；
   `src/scenes.js` 现在是 23 秒的动作样片（`data/timeline.json` 是样片专用的临时时间轴，写整期时会被配音生成的时间轴覆盖）。
-  渲样片：`FPS=60 SEG=23 tools/render_parts.sh ep03-hungergames` → 720p 发给用户看流畅度
+  样片第 1 版已渲好：`out/samples/motion-sample-v1-720p60.mp4`（23 秒，60 帧），已发给用户，**等用户反馈流畅度**。
+  重渲样片：`node tools/render.mjs ep03-hungergames frames --fps 60 --workers 3` → ffmpeg 60 帧 720p。
 - [ ] 配音（Qwen3-TTS，每句 4 遍挑最好）→ `data/tts/`、`data/timeline.json`
 - [ ] 音效点、混音（安静版 `cheer` 配乐）→ `data/cues.json`、`assets/audio/mix.m4a`
 - [ ] 分段渲染（60 帧）→ 720p 预览给用户 → 用户确认后提交 1080p
@@ -54,7 +55,7 @@ EP03 改成**按原版的规则逐 tick 模拟**，镜头、手、方块、其�
 
 ## 下一步
 
-动作系统 `src/motion.js` + 20 秒的动作样片（走、跑、跳、蹲着搭方块、别的玩家走路），60 帧渲出来发给用户看流畅度，用户认可后再写整期的 `scenes.js`。
+等用户看动作样片 v1 的反馈。用户认可后：配音（旁白初稿可以先配，用户也可能改稿）→ 按 `script.json` 用 motion.js 写整期的 `scenes.js`。
 
 ## 环境（新会话要先装好）
 
