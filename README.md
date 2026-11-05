@@ -1,8 +1,14 @@
-# 我的世界小游戏起源 EP03：饥饿游戏的起源（制作中）
+# 我的世界小游戏起源 EP03：饥饿游戏的起源
 
 《我的世界小游戏起源》第三期：饥饿游戏（Hunger Games / Survival Games）是从哪来的。
 和第二期空岛战争一样**边打一局边讲历史**（第一人称实况）；画面是 Three.js 现搭的方块世界，旁白、配乐、音效都由代码生成。
 这一期把重点放在**动作的流畅度**上：移动、跳跃、视角晃动、放方块都按原版的规则逐 tick 模拟，而不是手摆关键帧。
+
+| 成片 | 时长 | 规格 |
+|------|------|------|
+| [`ep03-hungergames/out/ep03-hungergames-1080p.mp4`](ep03-hungergames/out/ep03-hungergames-1080p.mp4) | 3:23 | 1080p 60 帧，H.264 + AAC，约 81 MB |
+
+封面：`ep03-hungergames/out/cover.png`（16:9）、`cover-4x3.png`（4:3）；字幕：`out/subtitles.srt`；B 站物料：`ep03-hungergames/publish.md`。
 
 - 制作进度、断点续做：[`ep03-hungergames/PROGRESS.md`](ep03-hungergames/PROGRESS.md)
 - 用户的要求和避雷清单：[`FEEDBACK.md`](FEEDBACK.md)

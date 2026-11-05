@@ -52,11 +52,12 @@ EP03 改成**按原版的规则逐 tick 模拟**，镜头、手、方块、其�
 - [x] 音效点、混音（安静版 `cheer` 配乐）→ `data/cues.json`（46 个）、`assets/audio/mix.m4a`
 - [x] 按真时间轴抽帧复查（修了：搭路前转身太快、赢了以后贴着金块、死亡竞赛手里还拿着木板、烟花太高看不见）；封面
 - [x] 分段渲染（60 帧，11 段 × 20 秒；本机 1–3 段 + 4 个云端会话）→ 拼接：画面 202.97 秒、声音 202.95 秒，-15.2 LUFS；各台机器渲的段在每个 20 秒接缝处逐帧比过，前后连贯
-- [~] 720p60 预览（39 MB）已发给用户，**等用户确认**。确认后：1080p 拼接出来是 134 MB（超过 GitHub 100 MB 上限），要用更高的 CRF 重新压到 90 MB 以内再提交（`ffmpeg -i out/ep03-hungergames-1080p.mp4 -c:v libx264 -preset slow -crf 26 -c:a copy ...`，按大小调 CRF），然后从仓库里撤掉 `out/parts/`
+- [x] 720p60 预览（39 MB）发给用户，**用户确认没问题**（2026-11-05）。1080p 成片两遍编码 3.1 Mbps 压到 81 MB 提交，分段文件已从仓库撤掉。
+  （以下是当时的说明，留作参考）确认后：1080p 拼接出来是 134 MB（超过 GitHub 100 MB 上限），要用更高的 CRF 重新压到 90 MB 以内再提交（`ffmpeg -i out/ep03-hungergames-1080p.mp4 -c:v libx264 -preset slow -crf 26 -c:a copy ...`，按大小调 CRF），然后从仓库里撤掉 `out/parts/`
   2026-11-05 分工（用户同意分头渲染）：本机渲第 2–3 段（PARTS=1-2），4 个云端会话各渲两段（PARTS=3-4、5-6、7-8、9-10），各自推送到 main；
   本机最后 `git pull` 拿到全部 11 段，不带 PARTS 跑一次 `FPS=60 tools/render_parts.sh ep03-hungergames` 拼接 → 720p60 预览发给用户。
   断了怎么接：`git pull`，看 `out/parts/` 有哪些段，重跑 `FPS=60 SEG=20 COMMIT=1 WORKERS=3 tools/render_parts.sh ep03-hungergames`（已有的段跳过），全齐后自动拼接成 `out/ep03-hungergames-1080p.mp4`
-- [ ] 封面、字幕、`publish.md`
+- [x] 封面、字幕、`publish.md`（章节时间点已填）
 
 ## 下一步
 
